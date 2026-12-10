@@ -5,14 +5,12 @@ const MODELO = process.env.MODELO || 'Qwen3-4B-Ollama.gguf';
 const BASE = process.env.KB_ID;
 const OWUI_URL = process.env.OWUI_URL || 'http://open-webui:8080';
 const OWUI_KEY = process.env.OWUI_KEY;
-const MAX_MENSAJES = 10;      // mensajes de historial que se reenvían al modelo
-const MAX_CARACTERES = 2000;  // longitud máxima por mensaje
-const MAX_CUERPO = 100_000;   // tamaño máximo de la petición (bytes)
+const MAX_MENSAJES = 10; 
+const MAX_CARACTERES = 2000;
+const MAX_CUERPO = 100_000;
 const PUERTO = Number(process.env.APP_PORT) || 3001;
-const TIEMPO_MAXIMO = Number(process.env.OWUI_TIMEOUT_MS) || 120_000; // espera máxima a Open WebUI (ms)
+const TIEMPO_MAXIMO = Number(process.env.OWUI_TIMEOUT_MS) || 120_000;
 
-// Error controlado con su código HTTP: 4xx si falla la petición del cliente,
-// 502 si falla Open WebUI. Cualquier otro error inesperado se responde con 500.
 class ErrorCliente extends Error {
   constructor(mensaje, codigo = 400) {
     super(mensaje);
@@ -25,7 +23,6 @@ const INSTRUCCIONES =
   'Responde siempre en español, de forma clara y breve, usando solo la documentación recuperada. ' +
   'Si la documentación no contiene la información, dilo claramente y sugiere contactar con soporte.';
 
-// Archivos estáticos permitidos (lista cerrada, no se sirve nada más)
 const ESTATICOS = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/index.js': ['index.js', 'text/javascript; charset=utf-8']
@@ -49,7 +46,6 @@ async function leerCuerpo(req) {
   }
 }
 
-// Solo aceptamos roles user/assistant del cliente; el mensaje de sistema lo pone el servidor
 function limpiarHistorial(mensajes) {
   if (!Array.isArray(mensajes)) throw new ErrorCliente('Formato de mensajes no válido');
   const limpios = mensajes
@@ -62,9 +58,6 @@ function limpiarHistorial(mensajes) {
   return limpios;
 }
 
-// Qwen3 puede devolver su razonamiento entre <think>...</think>; no se lo mostramos al cliente.
-// También se cubren los casos incompletos: respuesta cortada sin </think>, o un </think>
-// sin apertura (cuando la plantilla del modelo ya abre la etiqueta en el prompt).
 function limpiarRespuesta(texto) {
   let limpio = String(texto || '').replace(/<think>[\s\S]*?<\/think>/g, '');
   const cierre = limpio.lastIndexOf('</think>');
@@ -74,7 +67,6 @@ function limpiarRespuesta(texto) {
   return limpio.trim();
 }
 
-// Lee la respuesta de Open WebUI comprobando el estado antes de interpretar el JSON
 async function leerRespuestaOwui(r) {
   const texto = await r.text();
   if (!r.ok) {
@@ -93,7 +85,6 @@ async function leerRespuestaOwui(r) {
   }
 }
 
-// Open WebUI devuelve los fragmentos usados en "sources" (si la versión lo incluye)
 function extraerFuentes(datos) {
   const vistos = new Map();
   for (const s of datos.sources || []) {
@@ -150,9 +141,6 @@ http.createServer(async (req, res) => {
     });
 
     const datos = await leerRespuestaOwui(r);
-
-    // Descomenta para ver cómo llegan las fuentes en tu versión de Open WebUI:
-    // console.log(JSON.stringify(datos.sources, null, 2));
 
     enviarJson(res, 200, {
       respuesta: limpiarRespuesta(datos.choices?.[0]?.message?.content) || 'Sin respuesta',

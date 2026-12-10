@@ -20,7 +20,7 @@ respuestas basadas en su documentación mediante un sistema RAG.
 
 - Git.
 - Docker Desktop.
-- TextGen instalado con un modelo de lenguaje disponible.
+- TextGen (versión portable) y Ollama con el modelo `qwen3:4b`, o un `.gguf` equivalente.
 
 No es necesario instalar Node.js localmente.
 
@@ -33,81 +33,72 @@ git clone https://github.com/escastel/rag_software.git
 cd rag_software
 ```
 
-### 2. Iniciar TextGen
+### 2. Preparar TextGen (solo la primera vez)
 
-Abrir TextGen, cargar el modelo de lenguaje y activar su API.
+Copia el modelo desde Ollama e instala los parámetros de arranque
+([textgen/CMD_FLAGS.txt](textgen/CMD_FLAGS.txt)), para que TextGen arranque con la API
+activa y el modelo `Qwen3-4B-Ollama.gguf` ya cargado:
 
-Comprobar que la API responde en:
+```powershell
+powershell -ExecutionPolicy Bypass -File textgen\preparar_textgen.ps1 -TextGen "C:\ruta\a\textgen"
+```
 
-http://localhost:5000/v1/models
+Arranca TextGen y comprueba que la API responde y muestra el modelo:
 
-### 3. Levantar Open WebUI
+```powershell
+Invoke-RestMethod http://127.0.0.1:5000/v1/models
+```
+
+### 3. Configurar el archivo .env
+
+```powershell
+Copy-Item .env.example .env      # Linux/macOS: cp .env.example .env
+```
+
+Edita `WEBUI_ADMIN_EMAIL` y `WEBUI_ADMIN_PASSWORD`. Con ellas se crea la cuenta de
+administrador de Open WebUI. `OWUI_KEY` y `KB_ID` se rellenan solas en el paso 5.
+
+### 4. Levantar Open WebUI
 
 ```bash
 docker compose up -d open-webui
 ```
 
-Acceder a http://localhost:3000.
+La primera vez, Open WebUI se configura solo a partir de [docker-compose.yml](docker-compose.yml):
 
-Crear una cuenta de administrador si es la primera ejecución.
+- Cuenta de administrador con los datos del `.env`.
+- Conexión con TextGen (`http://host.docker.internal:5000/v1`, con el encabezado `Host: 127.0.0.1:5000`).
+- Embeddings multilingües `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`.
+- Claves API habilitadas.
 
-### 4. Configurar Open WebUI
+> Esta configuración solo se aplica cuando el volumen de Open WebUI está vacío.
+> En una instalación existente se mantiene lo configurado desde la interfaz.
 
-- Acceder al panel de administración.
-- Añadir una conexión compatible con OpenAI.
-- Introducir la URL http://host.docker.internal:5000/v1.
-- Seleccionar autorización Ninguno si TextGen no requiere clave.
-- Configurar el encabezado Host: 127.0.0.1:5000.
-- Verificar y guardar la conexión.
-- Comprobar que aparece el modelo cargado en TextGen.
-
-### 5. Configurar el RAG
-
-En los ajustes de documentos, configurar el motor de embeddings
-SentenceTransformers con el modelo:
-
-sentence-transformers/paraphrase-multilingual-MiniLM-L6-v2
-
-Crear una base de conocimiento e incorporar los documentos de la
-carpeta docs/.
-
-Esperar a que termine su procesamiento y comprobar que el RAG responde
-correctamente desde Open WebUI.
-
-### 6. Configurar las variables de entorno
-
-En PowerShell:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-En Linux o macOS:
+### 5. Inicializar el RAG
 
 ```bash
-cp .env.example .env
+docker compose run --rm setup
 ```
 
-Editar el archivo .env:
+El script [scripts/inicializar.js](scripts/inicializar.js) usa la API de Open WebUI para:
 
-```dotenv
-OWUI_URL=http://open-webui:8080
-OWUI_KEY=TU_TOKEN_API
-KB_ID=ID_DE_TU_BASE_DE_CONOCIMIENTO
-MODELO=IDENTIFICADOR_DE_TU_MODELO
-APP_PORT=3001
-```
+- Generar la clave API.
+- Crear la base de conocimiento "Soporte técnico de NovaTask Software".
+- Subir e indexar los documentos de `docs/`.
+- Escribir `OWUI_KEY`, `KB_ID` y `MODELO` en el `.env`.
 
-La clave API debe generarse desde Open WebUI, habilitando previamente
-el uso de claves API en los ajustes de administración.
+Se puede ejecutar varias veces sin duplicar nada. La primera vez tarda unos minutos
+porque descarga el modelo de embeddings.
 
-El identificador de la base de conocimiento y el modelo deben
-corresponder a la instalación local.
+### 6. Comprobar el RAG en Open WebUI (opcional)
+
+Entra en http://localhost:3000 con la cuenta del `.env`, abre un chat, escribe `#`,
+selecciona la base de conocimiento y haz una pregunta.
 
 ### 7. Levantar la aplicación
 
 ```bash
-docker compose up -d --build
+docker compose up -d --build app
 ```
 
 Acceder a http://localhost:3001.

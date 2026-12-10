@@ -2,13 +2,25 @@ services:
   open-webui:
     image: ghcr.io/open-webui/open-webui:main
     ports:
-      - "127.0.0.1:3000:8080"
+      - "127.0.0.1:${OWUI_PORT:-3000}:8080"
     volumes:
       - open-webui-data:/app/backend/data
     environment:
       ENV: dev
-    # Permite usar http://host.docker.internal:5000/v1 (TextGen en el host) también en Linux.
-    # En Docker Desktop (Windows/macOS) ya existe y esta línea no afecta.
+
+      WEBUI_ADMIN_EMAIL: ${WEBUI_ADMIN_EMAIL:-}
+      WEBUI_ADMIN_PASSWORD: ${WEBUI_ADMIN_PASSWORD:-}
+      WEBUI_ADMIN_NAME: ${WEBUI_ADMIN_NAME:-Admin}
+
+      OPENAI_API_BASE_URLS: http://host.docker.internal:${TEXTGEN_PORT:-5000}/v1
+      OPENAI_API_KEYS: ""
+      OPENAI_API_CONFIGS: '{"0":{"enable":true,"auth_type":"none","headers":{"Host":"127.0.0.1:${TEXTGEN_PORT:-5000}"}}}'
+
+      RAG_EMBEDDING_ENGINE: ""
+      RAG_EMBEDDING_MODEL: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+
+      ENABLE_API_KEYS: "true"
+
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
@@ -23,10 +35,27 @@ services:
       KB_ID: ${KB_ID:-}
       MODELO: ${MODELO:-}
       OWUI_TIMEOUT_MS: ${OWUI_TIMEOUT_MS:-120000}
-      APP_PORT: 3001  # puerto interno del contenedor; el externo lo fija APP_PORT del .env
+      APP_PORT: 3001
     depends_on:
       - open-webui
     restart: unless-stopped
+
+  setup:
+    build: .
+    profiles: ["setup"]
+    command: ["node", "scripts/inicializar.js"]
+    environment:
+      OWUI_URL: ${OWUI_URL:-http://open-webui:8080}
+      WEBUI_ADMIN_EMAIL: ${WEBUI_ADMIN_EMAIL:-}
+      WEBUI_ADMIN_PASSWORD: ${WEBUI_ADMIN_PASSWORD:-}
+      KB_NOMBRE: ${KB_NOMBRE:-Soporte técnico de NovaTask Software}
+      MODELO: ${MODELO:-}
+    volumes:
+      - ./docs:/app/docs:ro
+      - ./.env:/app/.env
+    depends_on:
+      open-webui:
+        condition: service_healthy
 
 volumes:
   open-webui-data:

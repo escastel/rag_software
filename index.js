@@ -1,6 +1,3 @@
-// Lógica del chatbot en el navegador.
-// El historial vive aquí, en el cliente, y se envía completo al servidor en cada pregunta.
-
 const chat = document.querySelector('#chat');
 const formulario = document.querySelector('#formulario');
 const campo = document.querySelector('#pregunta');
@@ -9,7 +6,6 @@ const botonNueva = document.querySelector('#nueva');
 const seccionSoporte = document.querySelector('#soporte');
 const botonesPregunta = document.querySelectorAll('[data-pregunta]'); // chips, documentación y planes
 
-// En móvil no se enfoca el cuadro de texto automáticamente (abriría el teclado en cada respuesta)
 const puedeEnfocar = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const sinAnimaciones = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -25,7 +21,6 @@ function escaparHtml(texto) {
     .replaceAll('>', '&gt;');
 }
 
-// Formato mínimo y seguro: se escapa todo el HTML y solo se permiten **negrita** y `código`
 function formatear(texto) {
   return escaparHtml(texto)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
@@ -172,15 +167,14 @@ async function enviar(texto) {
     anadirMensaje('assistant', datos.respuesta, datos.fuentes);
   } catch (e) {
     indicador.remove();
-    historial.pop();            // el historial no queda con una pregunta sin respuesta
-    campo.value = pregunta;     // se devuelve la pregunta al cuadro para reintentar
+    historial.pop();           
+    campo.value = pregunta;
     anadirError(`No se pudo obtener respuesta (${e.message}). Inténtalo de nuevo.`);
   } finally {
     fijarEnviando(false);
   }
 }
 
-// Un botón de pregunta fuera del chat (documentación, planes) primero lleva al asistente
 function preguntar(boton) {
   if (enviando) return;
   if (!boton.closest('#panel-chat')) {
@@ -219,7 +213,6 @@ const observador = new IntersectionObserver(entradas => {
 }, { rootMargin: '-45% 0px -50% 0px' });
 secciones.forEach(s => observador.observe(s));
 
-// Al llegar al final de la página, la última sección (más corta) queda marcada
 addEventListener('scroll', () => {
   if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) {
     marcarEnlace(secciones[secciones.length - 1].id);

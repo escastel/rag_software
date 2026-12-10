@@ -1,0 +1,6 @@
+# Parámetros de arranque de TextGen para el proyecto NovaTask.
+# Se copia a <carpeta de TextGen>/user_data/CMD_FLAGS.txt con textgen/preparar_textgen.ps1
+# Con esto TextGen arranca con la API activa (puerto 5000) y el modelo ya cargado.
+--api
+--api-port 5000
+--model Qwen3-4B-Ollama.gguf

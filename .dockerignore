@@ -8,4 +8,6 @@ open-webui-data/
 *.gguf
 docs/
 screenshots/
-README.md
+README.mduser_data/
+textgen/
+textgen.bat

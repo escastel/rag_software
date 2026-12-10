@@ -16,3 +16,9 @@ open-webui-data/
 # Archivos temporales del sistema
 .DS_Store
 Thumbs.db
+# Instalación local de TextGen
+user_data/
+textgen.bat
+
+# Ajustes locales de Docker Compose
+docker-compose.override.yml
