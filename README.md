@@ -142,27 +142,6 @@ TextGen (modelo de lenguaje)
 - Los puertos de la aplicación y Open WebUI se publican en localhost.
 - El contenedor de la aplicación se ejecuta con un usuario sin privilegios (`node`).
 
-## Decisiones técnicas
-
-- **Modelo de embeddings**: el guion propone `sentence-transformers/paraphrase-multilingual-MiniLM-L6-v2`,
-  pero ese modelo no existe en HuggingFace ("Repository Not Found"). Si se configura, Open WebUI sigue
-  usando sin avisar el modelo por defecto, `all-MiniLM-L6-v2`, que está entrenado solo en inglés.
-  Usamos el multilingüe real: `paraphrase-multilingual-MiniLM-L12-v2`.
-- **Modelo de lenguaje**: el `qwen3:4b` que descarga Ollama es la versión *Qwen3 4B Thinking 2507*,
-  que siempre razona antes de responder (`/no_think` y `enable_thinking=false` no tienen efecto).
-- **Generación de consultas desactivada** (`ENABLE_RETRIEVAL_QUERY_GENERATION=false`): por defecto,
-  Open WebUI pide al modelo que reformule la pregunta antes de buscar en la base. Con un modelo que
-  siempre razona, esa llamada extra elevaba cada respuesta a 30-60 s. Sin ella baja a unos 6-8 s y
-  las respuestas siguen siendo correctas, también en preguntas de seguimiento.
-- **Versión fijada de Open WebUI** (`v0.13.5`), para que la configuración automática y el script
-  de inicialización no dejen de funcionar si cambia la API.
-- **Modo de llamada a función "Heredado" (Legacy)**: en modo nativo, el modelo decide por sí mismo
-  qué archivo de la base consultar. En nuestras pruebas leyó solo el de licencias y respondió que la
-  documentación "no menciona" el límite de dispositivos (son 3). En modo Legacy, Open WebUI recupera
-  los fragmentos relevantes y los añade al contexto antes de llamar al modelo, y la respuesta es
-  correcta. La aplicación lo usa siempre (`params.function_calling: "legacy"`) y en Open WebUI lo
-  dejamos como valor por defecto del modelo (Administración → Modelos → Parámetros avanzados).
-
 ## Capturas de pantalla
 
 ### TextGen con el modelo cargado
