@@ -1,0 +1,27 @@
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    ports:
+      - "127.0.0.1:3000:8080"
+    volumes:
+      - open-webui-data:/app/backend/data
+    environment:
+      ENV: dev
+    restart: unless-stopped
+
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:${APP_PORT:-3001}:3001"
+    environment:
+      OWUI_URL: ${OWUI_URL:-http://open-webui:8080}
+      OWUI_KEY: ${OWUI_KEY:-}
+      KB_ID: ${KB_ID:-}
+      MODELO: ${MODELO:-}
+      APP_PORT: 3001
+    depends_on:
+      - open-webui
+    restart: unless-stopped
+
+volumes:
+  open-webui-data:
