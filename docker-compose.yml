@@ -7,6 +7,10 @@ services:
       - open-webui-data:/app/backend/data
     environment:
       ENV: dev
+    # Permite usar http://host.docker.internal:5000/v1 (TextGen en el host) también en Linux.
+    # En Docker Desktop (Windows/macOS) ya existe y esta línea no afecta.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     restart: unless-stopped
 
   app:
@@ -18,7 +22,8 @@ services:
       OWUI_KEY: ${OWUI_KEY:-}
       KB_ID: ${KB_ID:-}
       MODELO: ${MODELO:-}
-      APP_PORT: 3001
+      OWUI_TIMEOUT_MS: ${OWUI_TIMEOUT_MS:-120000}
+      APP_PORT: 3001  # puerto interno del contenedor; el externo lo fija APP_PORT del .env
     depends_on:
       - open-webui
     restart: unless-stopped

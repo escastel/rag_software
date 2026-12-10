@@ -8,6 +8,17 @@ const OWUI_KEY = process.env.OWUI_KEY;
 const MAX_MENSAJES = 10;      // mensajes de historial que se reenvían al modelo
 const MAX_CARACTERES = 2000;  // longitud máxima por mensaje
 const MAX_CUERPO = 100_000;   // tamaño máximo de la petición (bytes)
+const PUERTO = Number(process.env.APP_PORT) || 3001;
+const TIEMPO_MAXIMO = Number(process.env.OWUI_TIMEOUT_MS) || 120_000; // espera máxima a Open WebUI (ms)
+
+// Error controlado con su código HTTP: 4xx si falla la petición del cliente,
+// 502 si falla Open WebUI. Cualquier otro error inesperado se responde con 500.
+class ErrorCliente extends Error {
+  constructor(mensaje, codigo = 400) {
+    super(mensaje);
+    this.codigo = codigo;
+  }
+}
 
 const INSTRUCCIONES =
   'Eres el asistente de soporte técnico de NovaTask Software. ' +
@@ -29,29 +40,57 @@ async function leerCuerpo(req) {
   let cuerpo = '';
   for await (const parte of req) {
     cuerpo += parte;
-    if (cuerpo.length > MAX_CUERPO) throw Error('Petición demasiado grande');
+    if (cuerpo.length > MAX_CUERPO) throw new ErrorCliente('Petición demasiado grande', 413);
   }
-  return cuerpo;
+  try {
+    return JSON.parse(cuerpo);
+  } catch {
+    throw new ErrorCliente('El cuerpo de la petición no es JSON válido');
+  }
 }
 
 // Solo aceptamos roles user/assistant del cliente; el mensaje de sistema lo pone el servidor
 function limpiarHistorial(mensajes) {
-  if (!Array.isArray(mensajes)) throw Error('Formato de mensajes no válido');
+  if (!Array.isArray(mensajes)) throw new ErrorCliente('Formato de mensajes no válido');
   const limpios = mensajes
     .filter(m => m && ['user', 'assistant'].includes(m.role) && typeof m.content === 'string' && m.content.trim())
     .map(m => ({ role: m.role, content: m.content.slice(0, MAX_CARACTERES) }))
     .slice(-MAX_MENSAJES);
   if (!limpios.length || limpios[limpios.length - 1].role !== 'user') {
-    throw Error('El último mensaje debe ser del usuario');
+    throw new ErrorCliente('El último mensaje debe ser del usuario');
   }
   return limpios;
 }
 
-// Qwen3 puede devolver su razonamiento entre <think>...</think>; no se lo mostramos al cliente
+// Qwen3 puede devolver su razonamiento entre <think>...</think>; no se lo mostramos al cliente.
+// También se cubren los casos incompletos: respuesta cortada sin </think>, o un </think>
+// sin apertura (cuando la plantilla del modelo ya abre la etiqueta en el prompt).
 function limpiarRespuesta(texto) {
-  return String(texto || '')
-    .replace(/<think>[\s\S]*?<\/think>/g, '')
-    .trim();
+  let limpio = String(texto || '').replace(/<think>[\s\S]*?<\/think>/g, '');
+  const cierre = limpio.lastIndexOf('</think>');
+  if (cierre !== -1) limpio = limpio.slice(cierre + '</think>'.length);
+  const apertura = limpio.indexOf('<think>');
+  if (apertura !== -1) limpio = limpio.slice(0, apertura);
+  return limpio.trim();
+}
+
+// Lee la respuesta de Open WebUI comprobando el estado antes de interpretar el JSON
+async function leerRespuestaOwui(r) {
+  const texto = await r.text();
+  if (!r.ok) {
+    const pista = {
+      401: ' (revisa OWUI_KEY y que las claves API estén habilitadas)',
+      403: ' (la clave API no tiene permisos)',
+      404: ' (revisa MODELO y KB_ID)'
+    }[r.status] || '';
+    console.error(`Open WebUI respondió ${r.status}: ${texto.slice(0, 500)}`);
+    throw new ErrorCliente(`Open WebUI: HTTP ${r.status}${pista}`, 502);
+  }
+  try {
+    return JSON.parse(texto);
+  } catch {
+    throw new ErrorCliente('Open WebUI devolvió una respuesta que no es JSON', 502);
+  }
 }
 
 // Open WebUI devuelve los fragmentos usados en "sources" (si la versión lo incluye)
@@ -91,7 +130,7 @@ http.createServer(async (req, res) => {
   }
 
   try {
-    const { mensajes } = JSON.parse(await leerCuerpo(req));
+    const { mensajes } = await leerCuerpo(req);
     const historial = limpiarHistorial(mensajes);
 
     const r = await fetch(`${OWUI_URL}/api/chat/completions`, {
@@ -106,11 +145,11 @@ http.createServer(async (req, res) => {
         messages: [{ role: 'system', content: INSTRUCCIONES }, ...historial],
         files: [{ type: 'collection', id: BASE }],
         params: { function_calling: 'legacy' }
-      })
+      }),
+      signal: AbortSignal.timeout(TIEMPO_MAXIMO)
     });
 
-    const datos = await r.json();
-    if (!r.ok) throw Error(`Open WebUI: HTTP ${r.status}`);
+    const datos = await leerRespuestaOwui(r);
 
     // Descomenta para ver cómo llegan las fuentes en tu versión de Open WebUI:
     // console.log(JSON.stringify(datos.sources, null, 2));
@@ -120,6 +159,16 @@ http.createServer(async (req, res) => {
       fuentes: extraerFuentes(datos)
     });
   } catch (e) {
+    if (e instanceof ErrorCliente) {
+      return enviarJson(res, e.codigo, { error: e.message });
+    }
+    if (e.name === 'TimeoutError') {
+      return enviarJson(res, 504, { error: `Open WebUI no respondió en ${TIEMPO_MAXIMO / 1000} s` });
+    }
+    if (e.message === 'fetch failed') {
+      return enviarJson(res, 502, { error: `No se puede conectar con Open WebUI en ${OWUI_URL}` });
+    }
+    console.error(e);
     enviarJson(res, 500, { error: e.message });
   }
-}).listen(3001, '0.0.0.0', () => console.log('Abre http://localhost:3001'));
+}).listen(PUERTO, '0.0.0.0', () => console.log(`Servidor escuchando en el puerto ${PUERTO}`));
