@@ -167,7 +167,7 @@ async function enviar(texto) {
     anadirMensaje('assistant', datos.respuesta, datos.fuentes);
   } catch (e) {
     indicador.remove();
-    historial.pop();           
+    historial.pop();
     campo.value = pregunta;
     anadirError(`No se pudo obtener respuesta (${e.message}). Inténtalo de nuevo.`);
   } finally {

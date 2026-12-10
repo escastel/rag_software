@@ -1,6 +1,6 @@
 services:
   open-webui:
-    image: ghcr.io/open-webui/open-webui:main
+    image: ghcr.io/open-webui/open-webui:v0.13.5
     ports:
       - "127.0.0.1:${OWUI_PORT:-3000}:8080"
     volumes:
@@ -20,6 +20,7 @@ services:
       RAG_EMBEDDING_MODEL: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
 
       ENABLE_API_KEYS: "true"
+      ENABLE_RETRIEVAL_QUERY_GENERATION: "false"
 
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -27,6 +28,8 @@ services:
 
   app:
     build: .
+    image: novatask-app
+    init: true
     ports:
       - "127.0.0.1:${APP_PORT:-3001}:3001"
     environment:
@@ -42,6 +45,8 @@ services:
 
   setup:
     build: .
+    image: novatask-app
+    init: true
     profiles: ["setup"]
     command: ["node", "scripts/inicializar.js"]
     environment:

@@ -3,7 +3,7 @@
 // Hace, mediante la API de Open WebUI, lo que en la práctica se hace a mano:
 //   1. Obtiene una clave API (la del .env si es válida; si no, inicia sesión y la genera).
 //   2. Crea la base de conocimiento si no existe.
-//   3. Sube e indexa los documentos de docs/ que aún no estén en la base.
+//   3. Sube e indexa los documentos de docs/ que falten o hayan cambiado.
 //   4. Escribe OWUI_KEY, KB_ID y, si está vacío, MODELO en el archivo .env.
 //
 // Es seguro ejecutarlo varias veces: no duplica la base ni los documentos.
@@ -19,7 +19,7 @@ const KB_NOMBRE = process.env.KB_NOMBRE || 'Soporte técnico de NovaTask Softwar
 const KB_DESCRIPCION = 'Documentación de soporte técnico de NovaTask para la práctica de RAG';
 const DIR_DOCS = path.join(__dirname, '..', 'docs');
 const RUTA_ENV = path.join(__dirname, '..', '.env');
-const ESPERA_INDEXADO_MS = 10 * 60_000; 
+const ESPERA_INDEXADO_MS = 10 * 60_000;
 
 const log = (...m) => console.log('·', ...m);
 const dormir = ms => new Promise(r => setTimeout(r, ms));
@@ -128,8 +128,11 @@ async function obtenerBase(token) {
 async function archivosDeBase(token, kbId) {
   const respuesta = await api(`/api/v1/knowledge/${kbId}/files`, { token });
   const lista = Array.isArray(respuesta) ? respuesta : respuesta?.items || [];
-  return new Set(lista.map(f => f.filename || f.meta?.name));
+  return new Map(lista.map(f => [f.filename || f.meta?.name, { id: f.id, hash: f.meta?.file_hash }]));
 }
+
+const sha256 = datos => require('node:crypto').createHash('sha256').update(datos).digest('hex');
+const TIPOS = { '.txt': 'text/plain', '.md': 'text/markdown', '.pdf': 'application/pdf' };
 
 async function esperarIndexado(token, fileId, nombre) {
   const limite = Date.now() + ESPERA_INDEXADO_MS;
@@ -154,9 +157,16 @@ async function subirDocumentos(token, kbId) {
   const yaEnBase = await archivosDeBase(token, kbId);
 
   for (const nombre of documentos) {
-    if (yaEnBase.has(nombre)) { log(`${nombre}: ya está en la base.`); continue; }
+    const contenido = fs.readFileSync(path.join(DIR_DOCS, nombre));
+    const enBase = yaEnBase.get(nombre);
+    if (enBase) {
+      if (!enBase.hash || enBase.hash === sha256(contenido)) { log(`${nombre}: ya está en la base.`); continue; }
+      await api(`/api/v1/knowledge/${kbId}/file/remove`, { token, metodo: 'POST', json: { file_id: enBase.id } });
+      log(`${nombre}: ha cambiado, se reemplaza la versión anterior.`);
+    }
     const form = new FormData();
-    form.append('file', new Blob([fs.readFileSync(path.join(DIR_DOCS, nombre))], { type: 'text/plain' }), nombre);
+    const tipo = TIPOS[path.extname(nombre).toLowerCase()] || 'application/octet-stream';
+    form.append('file', new Blob([contenido], { type: tipo }), nombre);
     const archivo = await api('/api/v1/files/', { token, metodo: 'POST', form });
     process.stdout.write(`· ${nombre}: subido, indexando... `);
     await esperarIndexado(token, archivo.id, nombre);

@@ -1,13 +1,6 @@
-.git
-.gitignore
-.env
-.env.*
-node_modules/
-npm-debug.log*
-open-webui-data/
-*.gguf
-docs/
-screenshots/
-README.mduser_data/
-textgen/
-textgen.bat
+# Lista blanca: la imagen de la app solo necesita estos archivos.
+*
+!server.js
+!index.html
+!index.js
+!scripts/

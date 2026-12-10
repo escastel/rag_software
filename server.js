@@ -5,7 +5,7 @@ const MODELO = process.env.MODELO || 'Qwen3-4B-Ollama.gguf';
 const BASE = process.env.KB_ID;
 const OWUI_URL = process.env.OWUI_URL || 'http://open-webui:8080';
 const OWUI_KEY = process.env.OWUI_KEY;
-const MAX_MENSAJES = 10; 
+const MAX_MENSAJES = 10;
 const MAX_CARACTERES = 2000;
 const MAX_CUERPO = 100_000;
 const PUERTO = Number(process.env.APP_PORT) || 3001;
@@ -34,13 +34,15 @@ function enviarJson(res, codigo, objeto) {
 }
 
 async function leerCuerpo(req) {
-  let cuerpo = '';
+  const partes = [];
+  let tamano = 0;
   for await (const parte of req) {
-    cuerpo += parte;
-    if (cuerpo.length > MAX_CUERPO) throw new ErrorCliente('Petición demasiado grande', 413);
+    tamano += parte.length;
+    if (tamano > MAX_CUERPO) throw new ErrorCliente('Petición demasiado grande', 413);
+    partes.push(parte);
   }
   try {
-    return JSON.parse(cuerpo);
+    return JSON.parse(Buffer.concat(partes).toString('utf8'));
   } catch {
     throw new ErrorCliente('El cuerpo de la petición no es JSON válido');
   }
