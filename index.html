@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centro de soporte · NovaTask</title>
+<meta name="description" content="Asistente de soporte técnico de NovaTask Software con respuestas basadas en la documentación oficial.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0E1330;
+    --ink-2: #1C2354;
+    --brand: #5B5BF0;
+    --brand-dark: #4040D4;
+    --brand-soft: #ECECFE;
+    --mint: #22D3A6;
+    --bg: #F5F6FB;
+    --card: #FFFFFF;
+    --line: #E2E4F1;
+    --text: #1A1F3D;
+    --muted: #5E6488;
+    --danger: #C2334D;
+    --radius: 16px;
+    --ancho: 1120px;
+    --font-title: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+    --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font: 16px/1.55 var(--font-body); color: var(--text); background: var(--bg); }
+  section[id] { scroll-margin-top: 56px; }
+  button { font-family: inherit; }
+
+  /* ---------- Navegación ---------- */
+  .nav { background: var(--ink); position: sticky; top: 0; z-index: 20; }
+  .nav-in { max-width: var(--ancho); margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; gap: 28px; }
+  .marca { font: 700 1.4rem var(--font-title); letter-spacing: -.02em; color: #fff; text-decoration: none; flex: none; }
+  .marca span { color: #9EA0FF; }
+  .marca i { color: var(--mint); font-style: normal; }
+  .nav ul { display: flex; gap: 22px; list-style: none; margin: 0 0 0 auto; padding: 0;}
+  .nav a.enlace { color: #B9BEDF; text-decoration: none; font-size: .92rem; font-weight: 500; padding-bottom: 4px; border-bottom: 2px solid transparent; white-space: nowrap; }
+  .nav a.enlace:hover { color: #fff; }
+  .nav a.enlace.activo { color: #fff; border-bottom-color: var(--mint); }
+  @media (max-width: 600px) {
+    .nav-in { padding: 10px 14px; gap: 14px; }
+    .marca { font-size: 1.2rem; }
+    .nav ul { gap: 16px; }
+    .nav a.enlace { font-size: .85rem; }
+  }
+
+  /* ---------- Cabecera con chat ---------- */
+  .hero {
+    background: radial-gradient(900px 420px at 85% -20%, #3C41D8 0, transparent 60%), var(--ink);
+    color: #fff; padding: 44px 20px 64px;
+  }
+  .hero-in { max-width: var(--ancho); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 44px; align-items: center; }
+  .etiqueta {
+    display: inline-flex; align-items: center; gap: 8px; font-size: .8rem; font-weight: 600;
+    letter-spacing: .04em; text-transform: uppercase; color: #C9CCF5;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
+    padding: 6px 12px; border-radius: 999px;
+  }
+  .etiqueta::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--mint); }
+  h1 { font: 700 clamp(1.8rem, 4vw, 2.8rem)/1.08 var(--font-title); letter-spacing: -.03em; margin: 18px 0 12px; }
+  .hero-texto > p { color: #C5C9E6; margin: 0 0 22px; max-width: 480px; }
+  .hero-datos { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; color: #DDE0F7; font-size: .95rem; }
+  .hero-datos li { display: flex; gap: 10px; align-items: baseline; }
+  .hero-datos li::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--mint); transform: translateY(-1px); }
+  @media (max-width: 900px) {
+    .hero { padding: 24px 16px 32px; }
+    .hero-in { grid-template-columns: 1fr; gap: 18px; }
+    .hero-texto > p { margin-bottom: 0; }
+    .hero-datos { display: none; }
+    h1 { margin: 14px 0 8px; }
+  }
+
+  /* ---------- Tarjetas ---------- */
+  .tarjeta { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+
+  /* ---------- Panel del chat ---------- */
+  .panel-chat { box-shadow: 0 24px 60px -24px rgba(0,0,0,.55); overflow: hidden; }
+  .chat-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .chat-cab h2 { font: 700 1.05rem var(--font-title); margin: 0; letter-spacing: -.01em; color: var(--text); }
+  .chat-cab small { display: block; color: var(--muted); font-size: .82rem; font-weight: 400; font-family: var(--font-body); letter-spacing: 0; }
+  .btn-nueva {
+    font: 600 .85rem var(--font-body); color: var(--ink-2); background: #fff; border: 1px solid var(--line);
+    border-radius: 10px; padding: 8px 12px; cursor: pointer; white-space: nowrap;
+  }
+  .btn-nueva:hover:not(:disabled) { border-color: var(--brand); color: var(--brand-dark); }
+  .btn-nueva:disabled { opacity: .5; cursor: not-allowed; }
+
+  #chat { height: clamp(300px, calc(100vh - 430px), 480px); overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 14px; background: #FBFBFE; color: var(--text); }
+  @media (max-width: 900px) { #chat { height: clamp(280px, 52vh, 480px); } }
+
+  .msg { display: flex; flex-direction: column; gap: 4px; max-width: 88%; align-items: flex-start; }
+  .msg-user { align-self: flex-end; align-items: flex-end; }
+  .quien { font-size: .72rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .burbuja {
+    background: #fff; border: 1px solid var(--line); padding: 11px 14px; border-radius: 4px 14px 14px 14px;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .msg-user .burbuja { background: var(--brand); border-color: var(--brand); color: #fff; border-radius: 14px 4px 14px 14px; }
+  .burbuja code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; background: rgba(91,91,240,.1); padding: 1px 5px; border-radius: 5px; font-size: .9em; }
+  .msg-error .burbuja { background: #FFF1F3; border-color: #F4C3CB; color: var(--danger); }
+
+  /* Fuentes */
+  .fuentes { font-size: .85rem; color: var(--muted); width: 100%; }
+  .fuentes summary { cursor: pointer; font-weight: 600; color: var(--brand-dark); padding: 2px 0; }
+  .fuentes ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+  .fuentes li { background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--mint); border-radius: 8px; padding: 8px 10px; }
+  .fuentes li strong { display: block; color: var(--text); font-size: .82rem; }
+  .fuentes li span { font-style: italic; }
+
+  /* Indicador de escribiendo */
+  .punto { display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; background: var(--brand); animation: salto 1.1s infinite ease-in-out; }
+  .punto:nth-child(2) { animation-delay: .15s; }
+  .punto:nth-child(3) { animation-delay: .3s; }
+  .escribiendo .txt { margin-left: 6px; color: var(--muted); font-size: .88rem; }
+  @keyframes salto { 0%, 80%, 100% { transform: translateY(0); opacity: .4; } 40% { transform: translateY(-5px); opacity: 1; } }
+
+  /* Preguntas sugeridas dentro del chat */
+  .sugeridas-chat { padding: 12px 18px 4px; border-top: 1px solid var(--line); background: #fff; }
+  .sugeridas-chat p { margin: 0 0 8px; font: 700 .72rem var(--font-title); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font: 500 .85rem var(--font-body); color: var(--brand-dark); background: var(--brand-soft);
+    border: 1px solid transparent; border-radius: 999px; padding: 6px 12px; cursor: pointer; white-space: nowrap;
+    transition: background .15s, border-color .15s, transform .15s;
+  }
+  .chip:hover:not(:disabled) { background: #fff; border-color: var(--brand); transform: translateY(-1px); }
+  .chip:disabled { opacity: .5; cursor: not-allowed; }
+  @media (max-width: 900px) {
+    .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; }
+    .chip { flex: none; }
+  }
+
+  /* Formulario */
+  form { display: flex; gap: 8px; padding: 10px 18px 12px; background: #fff; }
+  input[type=text] {
+    flex: 1; min-width: 0; font: 1rem var(--font-body); padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--text);
+  }
+  input[type=text]:focus { outline: 2px solid var(--brand); outline-offset: 1px; border-color: transparent; }
+  input[type=text]:disabled { background: #F1F2F8; }
+  .btn-enviar { font: 600 .95rem var(--font-body); color: #fff; background: var(--brand); border: 0; border-radius: 12px; padding: 0 22px; cursor: pointer; }
+  .btn-enviar:hover:not(:disabled) { background: var(--brand-dark); }
+  .btn-enviar:disabled { opacity: .55; cursor: not-allowed; }
+  .aviso { font-size: .75rem; color: var(--muted); padding: 0 18px 12px; margin: 0; background: #fff; }
+
+  /* ---------- Bloques de contenido ---------- */
+  .bloque { padding: 64px 20px; }
+  .bloque.alt { background: #fff; border-block: 1px solid var(--line); }
+  .bloque-in { max-width: var(--ancho); margin: 0 auto; }
+  .titulo { font: 700 clamp(1.5rem, 3vw, 2rem)/1.15 var(--font-title); letter-spacing: -.02em; margin: 0 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 28px; max-width: 600px; }
+  .rejilla { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  .item { padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+  .item h3 { font: 700 1.05rem var(--font-title); margin: 0; letter-spacing: -.01em; }
+  .item p { color: var(--muted); font-size: .92rem; margin: 0; flex: 1; }
+  .preguntar { align-self: flex-start; font: 600 .88rem var(--font-body); color: var(--brand-dark); background: none; border: 0; padding: 4px 0; cursor: pointer; }
+  .preguntar::after { content: " →"; }
+  .preguntar:hover:not(:disabled) { text-decoration: underline; }
+  .preguntar:disabled { opacity: .5; cursor: not-allowed; }
+
+  .plan ul { list-style: none; margin: 4px 0 8px; padding: 0; display: grid; gap: 8px; font-size: .92rem; flex: 1; }
+  .plan li { display: flex; gap: 8px; }
+  .plan li::before { content: "✓"; color: var(--brand); font-weight: 700; }
+  .plan h3 { font-size: 1.3rem; }
+
+  .contacto { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .contacto { grid-template-columns: 1fr; } }
+  .contacto .tarjeta { padding: 22px; }
+  .contacto h3 { font: 700 .8rem var(--font-title); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
+  .datos { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .datos strong { display: block; }
+  .datos small { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; color: var(--muted); font-size: .8rem; }
+  tr:last-child td { border-bottom: 0; }
+  .nota { color: var(--muted); font-size: .85rem; margin: 14px 0 0; }
+
+  footer { text-align: center; color: var(--muted); font-size: .82rem; padding: 28px 20px 36px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="marca" href="#soporte">Nova<span>Task</span><i>.</i></a>
+    <ul>
+      <li><a class="enlace activo" href="#soporte" aria-current="true">Soporte</a></li>
+      <li><a class="enlace" href="#documentacion">Documentación</a></li>
+      <li><a class="enlace" href="#planes">Planes</a></li>
+      <li><a class="enlace" href="#contacto">Contacto</a></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+  <!-- ========== SOPORTE: chat en primer plano ========== -->
+  <section id="soporte" class="hero">
+    <div class="hero-in">
+      <div class="hero-texto">
+        <span class="etiqueta">Centro de soporte · NovaTask 4.2</span>
+        <h1>¿En qué podemos ayudarte hoy?</h1>
+        <p>Pregunta a nuestro asistente. Responde con la documentación oficial de NovaTask e indica las fuentes que ha consultado.</p>
+        <ul class="hero-datos">
+          <li>Respuestas basadas en la documentación oficial</li>
+          <li>Con las fuentes consultadas a la vista</li>
+          <li>Soporte humano de lunes a viernes, de 9:00 a 18:00</li>
+        </ul>
+      </div>
+
+      <section class="tarjeta panel-chat" id="panel-chat" aria-label="Chat con el asistente de soporte">
+        <div class="chat-cab">
+          <h2>Asistente de soporte<small>Respuestas basadas en la documentación</small></h2>
+          <button type="button" id="nueva" class="btn-nueva">Nueva conversación</button>
+        </div>
+
+        <div id="chat" role="log" aria-live="polite"></div>
+
+        <div class="sugeridas-chat">
+          <p>Preguntas sugeridas</p>
+          <div class="chips">
+            <button type="button" class="chip" data-pregunta="¿Cuántos dispositivos puedo usar con una misma cuenta?">Dispositivos por cuenta</button>
+            <button type="button" class="chip" data-pregunta="¿Qué significa el error NT-204?">Error NT-204</button>
+            <button type="button" class="chip" data-pregunta="¿Cómo restablezco mi contraseña?">Restablecer contraseña</button>
+            <button type="button" class="chip" data-pregunta="¿Cuál es el tiempo de primera respuesta para una incidencia crítica?">Incidencia crítica</button>
+            <button type="button" class="chip" data-pregunta="¿Qué incluye el plan Enterprise?">Plan Enterprise</button>
+            <button type="button" class="chip" data-pregunta="¿Cuánto cuesta el plan Pro?">Precio del plan Pro</button>
+          </div>
+        </div>
+
+        <form id="formulario" autocomplete="off">
+          <input type="text" id="pregunta" placeholder="Describe tu problema o duda…" aria-label="Escribe tu pregunta" maxlength="500" required>
+          <button type="submit" id="enviar" class="btn-enviar">Enviar</button>
+        </form>
+        <p class="aviso">Las respuestas las genera una IA a partir de la documentación. Verifica la información importante con el equipo de soporte.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- ========== DOCUMENTACIÓN ========== -->
+  <section id="documentacion" class="bloque">
+    <div class="bloque-in">
+      <h2 class="titulo">Documentación</h2>
+      <p class="sub">Los temas que cubre nuestra base de conocimiento. Pulsa en cualquiera para preguntarle al asistente.</p>
+      <div class="rejilla">
+        <article class="tarjeta item">
+          <h3>Instalación y actualizaciones</h3>
+          <p>Requisitos del sistema, pasos de instalación y copias de seguridad.</p>
+          <button type="button" class="preguntar" data-pregunta="¿Cuáles son los requisitos mínimos para instalar NovaTask?">Preguntar al asistente</button>
+        </article>
+        <article class="tarjeta item">
+          <h3>Cuenta y seguridad</h3>
+          <p>Contraseña, verificación en dos pasos, dispositivos y exportación de proyectos.</p>
+          <button type="button" class="preguntar" data-pregunta="¿Cómo activo la verificación en dos pasos?">Preguntar al asistente</button>
+        </article>
+        <article class="tarjeta item">
+          <h3>Códigos de error</h3>
+          <p>Qué significan los errores NT-101, NT-204, NT-307, NT-410 y NT-500 y cómo resolverlos.</p>
+          <button type="button" class="preguntar" data-pregunta="¿Qué significa el error NT-307 y cómo lo soluciono?">Preguntar al asistente</button>
+        </article>
+        <article class="tarjeta item">
+          <h3>Tiempos de respuesta</h3>
+          <p>Prioridades de las incidencias, canales de contacto y horario de soporte.</p>
+          <button type="button" class="preguntar" data-pregunta="¿Qué tiempo de primera respuesta tiene cada prioridad de incidencia?">Preguntar al asistente</button>
+        </article>
+        <article class="tarjeta item">
+          <h3>Licencias y facturación</h3>
+          <p>Planes, renovación automática y descarga de facturas.</p>
+          <button type="button" class="preguntar" data-pregunta="¿Cómo cancelo la renovación automática de mi licencia?">Preguntar al asistente</button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== PLANES ========== -->
+  <section id="planes" class="bloque alt">
+    <div class="bloque-in">
+      <h2 class="titulo">Planes</h2>
+      <p class="sub">NovaTask se adapta al tamaño de tu equipo. ¿Dudas sobre cuál elegir? Pregunta al asistente.</p>
+      <div class="rejilla">
+        <article class="tarjeta item plan">
+          <h3>Free</h3>
+          <ul>
+            <li>Hasta 3 proyectos</li>
+            <li>Hasta 5 usuarios</li>
+            <li>Sin soporte telefónico</li>
+          </ul>
+          <button type="button" class="preguntar" data-pregunta="¿Qué incluye el plan Free?">Preguntar por este plan</button>
+        </article>
+        <article class="tarjeta item plan">
+          <h3>Pro</h3>
+          <ul>
+            <li>Proyectos ilimitados</li>
+            <li>Hasta 50 usuarios</li>
+            <li>Aplicación móvil</li>
+          </ul>
+          <button type="button" class="preguntar" data-pregunta="¿Qué incluye el plan Pro?">Preguntar por este plan</button>
+        </article>
+        <article class="tarjeta item plan">
+          <h3>Enterprise</h3>
+          <ul>
+            <li>Usuarios ilimitados</li>
+            <li>Gestor de cuenta dedicado</li>
+            <li>Soporte telefónico prioritario</li>
+          </ul>
+          <button type="button" class="preguntar" data-pregunta="¿Qué incluye el plan Enterprise?">Preguntar por este plan</button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== CONTACTO ========== -->
+  <section id="contacto" class="bloque">
+    <div class="bloque-in">
+      <h2 class="titulo">Contacto con soporte humano</h2>
+      <p class="sub">Si el asistente no resuelve tu duda, nuestro equipo te atiende de lunes a viernes.</p>
+      <div class="contacto">
+        <div class="tarjeta">
+          <h3>Canales</h3>
+          <ul class="datos">
+            <li><strong>Lunes a viernes, 9:00 a 18:00</strong><small>Hora peninsular española, salvo festivos nacionales</small></li>
+            <li><strong>soporte@novatask.example</strong><small>Correo electrónico</small></li>
+            <li><strong>900 000 123</strong><small>Teléfono</small></li>
+            <li><strong>Portal de clientes</strong><small>Chat y gestión de incidencias</small></li>
+          </ul>
+        </div>
+        <div class="tarjeta">
+          <h3>Primera respuesta según prioridad</h3>
+          <table>
+            <thead><tr><th>Prioridad</th><th>Tiempo</th></tr></thead>
+            <tbody>
+              <tr><td>Crítica (sistema caído para todos)</td><td>1 hora</td></tr>
+              <tr><td>Alta (función principal afectada)</td><td>4 horas</td></tr>
+              <tr><td>Media (función secundaria afectada)</td><td>1 día laborable</td></tr>
+              <tr><td>Baja (consultas generales)</td><td>3 días laborables</td></tr>
+            </tbody>
+          </table>
+          <p class="nota">Incluye en tu incidencia la versión del producto, el sistema operativo y capturas del error.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>© 2026 NovaTask Software (empresa ficticia) · Proyecto del Máster de FP en IA y Big Data</footer>
+
+<script src="/index.js" defer></script>
+</body>
+</html>
