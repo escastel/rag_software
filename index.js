@@ -32,6 +32,21 @@ function formatear(texto) {
     .replace(/`([^`]+)`/g, '<code>$1</code>');
 }
 
+function quitarReferencias(texto) {
+  return texto
+    .replace(/\[(\d+)\]/g, '')
+    .replace(/[ \t]+([.,;:!?])/g, '$1')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
+}
+
+function fuentesCitadas(texto, fuentes) {
+  const indices = [...texto.matchAll(/\[(\d+)\]/g)].map(([, numero]) => Number(numero));
+  return [...new Set(indices)]
+    .map(indice => fuentes[indice - 1])
+    .filter(Boolean);
+}
+
 function bajarScroll() {
   chat.scrollTop = chat.scrollHeight;
 }
@@ -58,35 +73,35 @@ function crearMensaje(rol, quien) {
 }
 
 function anadirFuentes(fila, fuentes) {
-  if (!Array.isArray(fuentes) || !fuentes.length) return;
+  fuentes.forEach(fuente => {
+    const detalles = document.createElement('details');
+    detalles.className = 'fuentes';
 
-  const detalles = document.createElement('details');
-  detalles.className = 'fuentes';
+    const resumen = document.createElement('summary');
+    resumen.textContent = fuente.nombre;
+    detalles.append(resumen);
 
-  const resumen = document.createElement('summary');
-  resumen.textContent = `Fuentes consultadas (${fuentes.length})`;
-  detalles.append(resumen);
-
-  const lista = document.createElement('ul');
-  fuentes.forEach(f => {
+    const lista = document.createElement('ul');
     const item = document.createElement('li');
     const nombre = document.createElement('strong');
-    nombre.textContent = f.nombre;
+    nombre.textContent = fuente.nombre;
     const fragmento = document.createElement('span');
-    fragmento.textContent = f.fragmento ? `“${f.fragmento}…”` : '';
+    fragmento.textContent = fuente.fragmento ? `“${fuente.fragmento}…”` : '';
     item.append(nombre, fragmento);
     lista.append(item);
+    detalles.append(lista);
+    fila.append(detalles);
   });
-  detalles.append(lista);
-
-  fila.append(detalles);
 }
 
 function anadirMensaje(rol, texto, fuentes = []) {
   const { fila, burbuja } = crearMensaje(rol, rol === 'user' ? 'Tú' : 'Asistente');
   if (rol === 'user') burbuja.textContent = texto;
-  else burbuja.innerHTML = formatear(texto);
-  if (rol === 'assistant') anadirFuentes(fila, fuentes);
+  else {
+    const fuentesDisponibles = Array.isArray(fuentes) ? fuentes : [];
+    burbuja.innerHTML = formatear(quitarReferencias(texto));
+    anadirFuentes(fila, fuentesCitadas(texto, fuentesDisponibles));
+  }
   chat.append(fila);
   bajarScroll();
 }
