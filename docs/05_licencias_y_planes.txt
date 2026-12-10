@@ -1,0 +1,10 @@
+LICENCIAS Y PLANES DE NOVATASK
+
+Existen tres planes: Free, Pro y Enterprise.
+- Free: hasta 3 proyectos y 5 usuarios. Sin soporte telefonico.
+- Pro: proyectos ilimitados, hasta 50 usuarios y aplicacion movil.
+- Enterprise: usuarios ilimitados, gestor de cuenta dedicado y soporte telefonico prioritario.
+
+La licencia Pro se factura de forma anual y se renueva automaticamente.
+Para cancelar la renovacion automatica hay que avisar con al menos 15 dias de antelacion.
+Las facturas se descargan desde el portal de clientes, en la seccion Facturacion.

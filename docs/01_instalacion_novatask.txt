@@ -1,0 +1,15 @@
+GUIA DE INSTALACION DE NOVATASK
+
+Requisitos minimos del sistema:
+- Windows 10 u 11, macOS 12 o superior, o Ubuntu 22.04.
+- 4 GB de memoria RAM y 500 MB de espacio libre en disco.
+- Conexion a internet para activar la licencia.
+
+Pasos de instalacion en Windows:
+1. Descargar el instalador NovaTask-Setup.exe desde el portal de clientes.
+2. Ejecutar el instalador como administrador.
+3. Iniciar sesion con el correo de la empresa y activar la licencia.
+
+La version actual del producto es la 4.2.
+Para actualizar, abrir Ajustes > Acerca de > Buscar actualizaciones.
+Las copias de seguridad automaticas se realizan cada noche a las 03:00.

@@ -1,0 +1,7 @@
+CODIGOS DE ERROR DE NOVATASK
+
+NT-101: No se puede conectar con el servidor. Comprobar la conexion a internet y reiniciar la aplicacion.
+NT-204: La licencia ha caducado. Renovar la licencia desde el portal de clientes.
+NT-307: Error de sincronizacion. Cerrar sesion, volver a iniciarla y forzar la sincronizacion desde Ajustes > Sincronizar.
+NT-410: Se ha superado el limite de dispositivos. Cerrar sesion en alguno de los 3 dispositivos activos.
+NT-500: Error interno del servidor. Esperar 10 minutos y, si persiste, abrir una incidencia de prioridad alta.

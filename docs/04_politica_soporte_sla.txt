@@ -1,0 +1,14 @@
+POLITICA DE SOPORTE Y TIEMPOS DE RESPUESTA (SLA)
+
+Horario de soporte: de lunes a viernes, de 9:00 a 18:00 (hora peninsular espanola). Fuera de festivos nacionales.
+
+Canales de contacto: correo soporte@novatask.example, chat del portal de clientes y telefono 900 000 123.
+
+Tiempos de primera respuesta segun prioridad:
+- Critica (sistema caido para todos los usuarios): 1 hora.
+- Alta (funcion principal afectada): 4 horas.
+- Media (funcion secundaria afectada): 1 dia laborable.
+- Baja (consultas generales): 3 dias laborables.
+
+El plan Enterprise incluye un gestor de cuenta dedicado y soporte telefonico prioritario.
+Toda incidencia debe incluir: version del producto, sistema operativo y capturas del error.

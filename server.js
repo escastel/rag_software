@@ -3,13 +3,11 @@ const fs = require('node:fs');
 
 const MODELO = process.env.MODELO || 'Qwen3-4B-Ollama.gguf';
 const BASE = process.env.KB_ID;
-const OWUI_URL = 'http://127.0.0.1:3000';
+const OWUI_URL = process.env.OWUI_URL || 'http://open-webui:8080';
+const OWUI_KEY = process.env.OWUI_KEY;
 const MAX_MENSAJES = 10;      // mensajes de historial que se reenvían al modelo
 const MAX_CARACTERES = 2000;  // longitud máxima por mensaje
 const MAX_CUERPO = 100_000;   // tamaño máximo de la petición (bytes)
-
-if (!process.env.OWUI_KEY) throw Error('Falta OWUI_KEY');
-if (!BASE) throw Error('Falta KB_ID');
 
 const INSTRUCCIONES =
   'Eres el asistente de soporte técnico de NovaTask Software. ' +
@@ -85,6 +83,13 @@ http.createServer(async (req, res) => {
     return res.end('No encontrado');
   }
 
+  if (!OWUI_KEY) {
+    return enviarJson(res, 503, { error: 'Falta configurar OWUI_KEY en el archivo .env' });
+  }
+  if (!BASE) {
+    return enviarJson(res, 503, { error: 'Falta configurar KB_ID en el archivo .env' });
+  }
+
   try {
     const { mensajes } = JSON.parse(await leerCuerpo(req));
     const historial = limpiarHistorial(mensajes);
@@ -93,7 +98,7 @@ http.createServer(async (req, res) => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${process.env.OWUI_KEY}`
+        Authorization: `Bearer ${OWUI_KEY}`
       },
       body: JSON.stringify({
         model: MODELO,
@@ -117,4 +122,4 @@ http.createServer(async (req, res) => {
   } catch (e) {
     enviarJson(res, 500, { error: e.message });
   }
-}).listen(3001, '127.0.0.1', () => console.log('Abre http://localhost:3001'));
+}).listen(3001, '0.0.0.0', () => console.log('Abre http://localhost:3001'));

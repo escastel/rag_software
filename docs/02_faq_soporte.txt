@@ -1,0 +1,16 @@
+PREGUNTAS FRECUENTES DE SOPORTE DE NOVATASK
+
+Como restablezco mi contrasena?
+En la pantalla de inicio de sesion, pulsar "He olvidado mi contrasena". El enlace de restablecimiento caduca a las 2 horas.
+
+Cuantos dispositivos puedo usar con una misma cuenta?
+Cada usuario puede iniciar sesion en un maximo de 3 dispositivos a la vez.
+
+Como exporto mis proyectos?
+Ir a Proyecto > Exportar. Los formatos disponibles son CSV y PDF.
+
+Como activo la autenticacion en dos pasos?
+En Ajustes > Seguridad > Verificacion en dos pasos. Se admiten aplicaciones de autenticacion como Google Authenticator.
+
+Existe una aplicacion movil?
+Si, NovaTask Mobile esta disponible para Android e iOS, pero solo para los planes Pro y Enterprise.
