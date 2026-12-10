@@ -156,15 +156,83 @@ TextGen (modelo de lenguaje)
   las respuestas siguen siendo correctas, también en preguntas de seguimiento.
 - **Versión fijada de Open WebUI** (`v0.13.5`), para que la configuración automática y el script
   de inicialización no dejen de funcionar si cambia la API.
+- **Modo de llamada a función "Heredado" (Legacy)**: en modo nativo, el modelo decide por sí mismo
+  qué archivo de la base consultar. En nuestras pruebas leyó solo el de licencias y respondió que la
+  documentación "no menciona" el límite de dispositivos (son 3). En modo Legacy, Open WebUI recupera
+  los fragmentos relevantes y los añade al contexto antes de llamar al modelo, y la respuesta es
+  correcta. La aplicación lo usa siempre (`params.function_calling: "legacy"`) y en Open WebUI lo
+  dejamos como valor por defecto del modelo (Administración → Modelos → Parámetros avanzados).
 
 ## Capturas de pantalla
 
-Pendiente de incorporar las capturas del sistema funcionando.
+### TextGen con el modelo cargado
+
+![TextGen con Qwen3-4B cargado y la API activa](screenshots/01_textgen.png)
+
+### Conexión de Open WebUI con TextGen
+
+![Conexión OpenAI-compatible hacia TextGen en Open WebUI](screenshots/02_conexion_textgen.png)
+
+### Base de conocimiento
+
+![Base de conocimiento "Soporte técnico de NovaTask Software" con los 5 documentos](screenshots/03_base_conocimiento.png)
+
+### Chat con RAG y sin RAG
+
+Misma pregunta en Open WebUI, con la base de conocimiento adjunta (izquierda) y sin ella (derecha):
+
+| Con RAG | Sin RAG |
+|---|---|
+| ![Respuesta con RAG](screenshots/04_chat_con_rag.png) | ![Respuesta sin RAG](screenshots/05_chat_sin_rag.png) |
+
+### Aplicación web
+
+![Página principal del centro de soporte de NovaTask](screenshots/06_web_inicio.png)
+
+![El asistente responde con la fuente consultada](screenshots/07_web_respuesta.png)
+
+![El asistente reconoce que el precio no aparece en la documentación](screenshots/08_web_sin_informacion.png)
 
 ## Ejemplos de preguntas y respuestas
 
-Pendiente de incorporar los resultados reales de las pruebas del RAG.
+Respuestas reales obtenidas desde la aplicación web (API de Open WebUI con la base de conocimiento,
+modelo `Qwen3-4B-Ollama.gguf` servido por TextGen). Los tiempos dependen del equipo donde se ejecute TextGen.
+
+| Pregunta | Respuesta del sistema | Documento | Tiempo |
+|---|---|---|---|
+| ¿Cuántos dispositivos puedo usar con una misma cuenta? | Cada usuario puede iniciar sesión en un máximo de 3 dispositivos a la vez. | `02_faq_soporte.txt` | 6,0 s |
+| ¿Qué significa el error NT-204? | El error NT-204 significa que la licencia ha caducado. Para resolverlo, renueva la licencia desde el portal de clientes. | `03_codigos_error.txt` | 6,7 s |
+| ¿Cuál es el tiempo de primera respuesta para una incidencia crítica? | El tiempo de primera respuesta para una incidencia crítica es de 1 hora. | `04_politica_soporte_sla.txt` | 7,4 s |
+| ¿Cuál es el horario de soporte? | El horario de soporte es de lunes a viernes, de 9:00 a 18:00 (hora peninsular española), fuera de festivos nacionales. | `04_politica_soporte_sla.txt` | 18,5 s |
+| ¿Con cuánta antelación debo cancelar la renovación de la licencia Pro? | Debes avisar con al menos 15 días de antelación. | `05_licencias_y_planes.txt` | 8,3 s |
+| **¿Cuánto cuesta el plan Pro?** | La información sobre el precio del plan Pro no se menciona en la documentación proporcionada. Te sugerimos contactar al soporte técnico directamente para obtener detalles sobre los precios y planes disponibles. | *(no está en los documentos)* | 8,3 s |
+
+La última pregunta es intencionada: ningún documento incluye precios, y el sistema lo reconoce
+en lugar de inventar una cifra.
+
+### Conversación con preguntas de seguimiento
+
+La aplicación envía el historial, así que entiende preguntas que dependen de la anterior:
+
+| Pregunta | Respuesta del sistema |
+|---|---|
+| ¿Qué incluye el plan Enterprise? | El plan Enterprise incluye usuarios ilimitados, gestor de cuenta dedicado y soporte telefónico prioritario. |
+| ¿Y el plan Free? | El plan Free incluye hasta 3 proyectos y 5 usuarios, sin soporte telefónico. |
+
+### Comparación con el modelo sin RAG
+
+Las mismas preguntas, enviadas al mismo modelo sin la base de conocimiento:
+
+| Pregunta | Sin RAG | Con RAG |
+|---|---|---|
+| ¿Cuántos dispositivos puedo usar con una misma cuenta? | ❌ "Puedes usar el producto en **un número ilimitado** de dispositivos si tienes una suscripción activa." | ✅ Un máximo de 3 dispositivos a la vez. |
+| ¿Qué significa el error NT-204? | ⚠️ "El error NT-204 no se encuentra documentado en las guías oficiales de NovaTask." | ✅ La licencia ha caducado; hay que renovarla desde el portal de clientes. |
+
+Sin RAG, el modelo no conoce la documentación interna y llega a inventar datos. Con RAG, responde
+con la información exacta de los documentos.
 
 ## Equipo
 
-Pendiente de incorporar los nombres y responsabilidades de los integrantes.
+[![David](https://img.shields.io/badge/GitHub-David-181717?logo=github)](https://github.com/DDDBBBPPP)
+[![Cristian](https://img.shields.io/badge/GitHub-Cristian_Sánchez-181717?logo=github)](https://github.com/csanlag861-dev)
+[![Ester](https://img.shields.io/badge/GitHub-Ester_Castellano-181717?logo=github)](https://github.com/escastel)
